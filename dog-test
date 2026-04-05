@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🐶 你的专属治愈小狗匹配测试 🐾</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            /* 超可爱圆润字体 */
+            font-family: "微软雅黑", "PingFang SC", "幼圆", sans-serif;
+        }
+        body {
+            background-color: #FFF5F7;
+            padding: 15px;
+            background-image: url("data:image/svg+xml,%3Csvg width='52' height='26' viewBox='0 0 52 26' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23FFD6E0' fill-opacity='0.2'%3E%3Cpath d='M10 10c0-2.21-1.79-4-4-4-3.314 0-6-2.686-6-6h2c0 2.21 1.79 4 4 4 3.314 0 6 2.686 6 6 0 2.21-1.79 4-4 4v2c3.314 0 6-2.686 6-6zm25.464-1.95l8.486 8.486-1.414 1.414-8.486-8.486 1.414-1.414z' /%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+        /* 密码登录界面 */
+        .login-box {
+            max-width: 380px;
+            margin: 100px auto;
+            background: #FFFFFF;
+            padding: 40px 25px;
+            border-radius: 25px;
+            box-shadow: 0 8px 25px rgba(255, 182, 193, 0.15);
+            text-align: center;
+            display: block;
+        }
+        .login-box h2 {
+            color: #FF85A2;
+            margin-bottom: 25px;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            font-size: 22px;
+            font-weight: bold;
+        }
+        .login-input {
+            width: 100%; height: 50px; padding: 0 15px; border: 1px solid #FFD6E0; border-radius: 15px;
+            font-size: 16px; color: #555; outline: none; margin-bottom: 20px; text-align: center;
+        }
+        .login-btn {
+            width: 100%; height: 52px; background: linear-gradient(90deg, #FF85A2, #FFB6C1);
+            color: white; border: none; border-radius: 15px; font-size: 16px; cursor: pointer;
+            transition: 0.3s; font-weight: bold; box-shadow: 0 4px 15px rgba(255, 133, 162, 0.3);
+        }
+        .login-btn:hover { transform: translateY(-2px); }
+
+        /* 一页一问测试容器 */
+        .test-container {
+            max-width: 600px;
+            margin: 30px auto;
+            background: #FFFFFF;
+            padding: 30px 25px;
+            border-radius: 25px;
+            box-shadow: 0 8px 25px rgba(255, 182, 193, 0.15);
+            display: none;
+        }
+        .test-header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        .test-header h1 {
+            color: #FF85A2;
+            font-size: 24px;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .test-title {
+            color: #73C2FB;
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        .question-num {
+            color: #FF9F43;
+            font-size: 18px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        /* 单题展示区 */
+        .question-box {
+            display: none;
+            margin-bottom: 30px;
+        }
+        .question-box.active {
+            display: block;
+        }
+        .question-box p {
+            color: #555;
+            font-size: 16px;
+            margin-bottom: 20px;
+            line-height: 1.6;
+            font-weight: 500;
+            text-align: center;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+        .options label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            padding: 12px 18px;
+            border-radius: 15px;
+            font-size: 15px;
+            color: #666;
+            transition: 0.3s;
+            border: 1px solid #FFE6EA;
+            background: #fff;
+        }
+        .options label:hover {
+            background: #FFE6EA;
+            border-color: #FFC0D0;
+            color: #FF85A2;
+        }
+        .options input:checked + label {
+            background: #FFD6E0;
+            border-color: #FF85A2;
+            color: #FF5983;
+            font-weight: bold;
+        }
+        /* 导航按钮 */
+        .nav-btns {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .nav-btn {
+            flex: 1;
+            height: 48px;
+            border: none;
+            border-radius: 20px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .prev-btn {
+            background: #E3F2FD;
+            color: #73C2FB;
+        }
+        .prev-btn:disabled {
+            background: #f1f1f1;
+            color: #ccc;
+            cursor: not-allowed;
+        }
+        .next-btn {
+            background: #73C2FB;
+            color: #fff;
+        }
+        .submit-btn {
+            width: 100%;
+            height: 52px;
+            background: linear-gradient(90deg, #FF85A2, #FFB6C1);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            display: none;
+            margin-top: 20px;
+        }
+
+        /* 结果页 */
+        .result {
+            margin-top: 30px;
+            padding: 25px;
+            background: #FFF9E6;
+            border-radius: 20px;
+            display: none;
+            border: 2px dashed #FFD6A5;
+        }
+        .result h2 {
+            color: #FF9F43;
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 20px;
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+        }
+        .score-box {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+            justify-content: center;
+        }
+        .score-item {
+            padding: 8px 15px;
+            background: white;
+            border-radius: 15px;
+            text-align: center;
+            font-size: 13px;
+            color: #777;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .dog-item {
+            background: white;
+            padding: 18px;
+            border-radius: 15px;
+            margin: 10px 0;
+            border-left: 4px solid #A8E6CF;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+        }
+        .dog-item h4 {
+            color: #38B088;
+            margin-bottom: 8px;
+            font-size: 16px;
+            display: flex; align-items: center; gap: 8px;
+        }
+        .dog-item p {
+            font-size: 14px;
+            color: #666;
+            line-height: 1.6;
+        }
+        .tips {
+            color: #FF9F43;
+            font-weight: bold;
+            text-align: center;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+        .icon {
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 密码解锁页 -->
+    <div class="login-box" id="loginBox">
+        <h2><span class="icon">🐶</span> 请输入解锁密码 <span class="icon">🔐</span></h2>
+        <input type="password" class="login-input" id="passwordInput" placeholder="请输入密码">
+        <button class="login-btn" onclick="checkPassword()">🐾 解锁测试 🐾</button>
+    </div>
+
+    <!-- 一页一问测试页 -->
+    <div class="test-container" id="testContainer">
+        <div class="test-header">
+            <h1><span class="icon">🐶</span> 专属治愈小狗测试</h1>
+            <p class="question-num" id="questionNum">第1题 / 共20题</p>
+        </div>
+
+        <!-- 20题 一页一问布局 -->
+        <div class="question-box active" id="q1">
+            <p class="test-title">🏠 你的小窝环境</p>
+            <p><span class="icon">🍡</span> 1. 你家的小窝面积是多少呀？</p>
+            <div class="options">
+                <label><input type="radio" name="q1" value="1"> A. 小小公寓，温馨就够啦</label>
+                <label><input type="radio" name="q1" value="2"> B. 中等户型，有小阳台～</label>
+                <label><input type="radio" name="q1" value="3"> C. 宽敞大户型，活动超自由</label>
+                <label><input type="radio" name="q1" value="4"> D. 带小院子，狗狗能撒欢</label>
+            </div>
+        </div>
+
+        <div class="question-box" id="q2">
+            <p class="test-title">🏠 你的小窝环境</p>
+            <p><span class="icon">🍡</span> 2. 你喜欢的狗狗体型是？</p>
+            <div class="options">
+                <label><input type="radio" name="q2" value="1"> A. 超小只，单手就能抱（超小型）</label>
+                <label><input type="radio" name="q2" value="2"> B. 软萌乖巧，好抱好打理（小型犬）</label>
+                <label><input type="radio" name="q2" value="3"> C. 元气满满，城市全合规（中型犬）</label>
+                <label><input type="radio" name="q2" value="4"> D. 稳重有安全感（大型犬，部分限养）</label>
+            </div>
+        </div>
+
+        <div class="question-box" id="q3">
+            <p class="test-title">🏠 你的小窝环境</p>
+            <p><span class="icon">🍡</span> 3. 狗狗可以在家自由玩耍吗？</p>
+            <div class="options">
+                <label><input type="radio" name="q3" value="1"> A. 限定小区域就好</label>
+                <label><input type="radio" name="q3" value="2"> B. 客厅随便玩～</label>
+                <label><input type="radio" name="q3" value="3"> C. 全屋自由，超放心</label>
+                <label><input type="radio" name="q3" value="4"> D. 随便跑，和我贴贴～</label>
+            </div>
+        </div>
+
+        <div class="question-box" id="q4">
+            <p class="test-title">🏠 你的小窝环境</p>
+            <p><span class="icon">🍡</span> 4. 住的地方有电梯吗？</p>
+            <div class="options">
+                <label><input type="radio" name="q4" value="1"> A. 没有哦，爬楼梯</label>
+                <label><input type="radio" name="q4" value="2"> B. 有电梯，偶尔挤挤</label>
+                <label><input type="radio" name="q4" value="3"> C. 电梯超宽敞～</label>
+                <label><input type="radio" name="q4" value="4"> D. 独栋小窝，无压力</label>
+            </div>
+        </div>
+
+        <div class="question-box" id="q5">
+            <p class="test-title">☀️ 日常陪伴&运动量</p>
+            <p><span class="icon">🍡</span> 5. 每天能陪狗狗散步多久？</p>
+            <div class="options">
+                <label><input type="radio" name="q5" value="1"> A. 15分钟，楼下溜达就好</label>
+                <label><input type="radio" name="q5" value="2"> B. 30分钟，悠闲散步～</label>
+                <label><input type="radio" name="q5" value="3"> C. 1小时，陪它玩游戏</label>
+                <label><input type="radio" name="q5" value="4"> D. 超1小时，一起户外撒欢</label>
+            </div>
+        </div>
+
+        <div class="question-box" id="q6">
+            <p class="test-title">☀️ 日常陪伴&运动量</p>
+            <p><span class="icon">🍡</span> 6. 希望狗狗在家是什么状态？</p>
+            <div class="options">
+                <label><input type="radio" name="q6" value="1"> A. 懒懒小睡虫，超安静</label>
+                <label><input type="radio" name="q6" value="2"> B. 动静适中，乖巧可爱</label>
+                <label><input type="radio" name="q6" value="3"> C. 活泼爱玩，陪我互动</label>
+                <label><input type="radio" name="q6" value="4"> D. 元气满满，超有活力</label>
+            </div>
+        </div>
+
+        <div class="question-box" id="q7">
+            <p class="test-title">☀️ 日常陪伴&运动量</p>
+            <p><span class="icon">🍡</span> 7. 下雨天也会陪狗狗出门吗？</p>
+            <div class="options">
+                <label><input type="radio" name="q7" value="1"> A. 在家乖乖就好啦</label>
+                <label><input type="radio" name="q7" value="2"> B. 简单下楼5分钟～</label>
+                <label><input type="radio" name="q7" value="3"> C. 正常散步，缩短一点</label>
+                <label><input type="radio" name="q7" value="4"> D. 风雨无阻，陪它玩</label>
+            </div>
+        </div>
+
+        <div class="question-box" id="q8">
+            <p class="test-title">☀️ 日常陪伴&运动量</p>
+            <p><span class="icon">🍡</span> 8. 能接受狗狗玩玩具磨牙吗？</p>
+            <div class="options">
+                <label><input type="radio" name="q8" value="1"> A. 安安静静就好</label>
+                <label><input type="radio" name="q8" value="2"> B. 玩软玩具超可爱</label>
+                <label><input type="radio" name="q8" value="3"> C. 随便玩，不吵就好</label>
+                <label><input type="radio" name="q8" value="4"> D. 怎么玩都喜欢～</label>
+            </div>
+        </div>
+
+        <div class="question-box" id="q9">
+            <p class="test-title">🏡 居家小习惯</p>
+            <p><span class="icon">🍡</span> 9. 狗狗偶尔小调皮可以吗？</p>
+            <div class="options">
+                <label><input type="radio" name="q9" value="1"> A. 要乖乖的，不捣乱</label>
+                <label><input type="radio" name="q9" value="2"> B. 只玩自己的小玩具</label>
+                <label><input type="radio" name="q9" value="3"> C. 偶尔调皮，超可爱</label>
+                <label><input type="radio" name="q9" value="4"> D. 调皮也没关系～</label>
+            </div>
+        </div>
+
+        <div class="question-box" id="q10">
+            <p class="test-title">🏡 居家小习惯</p>
+            <p><span class="icon">🍡</span> 10. 狗狗轻轻叫两声可以吗？</p>
+            <div class="options">
+                <label><input type="radio" name="q10" value="1"> A. 安安静静最棒啦</label>
+                <label><input type="radio" name="q10" value="2"> B. 偶尔提醒就好</label>
+                <label><input type="radio" name="q10" value="3"> C. 正常叫，完全接受</label>
+                <label><input type="radio" name="q10" value="4"> D. 叫叫更可爱～</label>
+            </div>
+        </div>
+
+        <div class="question-box" id="q11">
+            <p class="test-title">🏡 居家小习惯</p>
+            <p><span class="icon">🍡</span> 11. 希望狗狗在哪里上厕所呀？</p>
+            <div class="options">
+                <label><input type="radio" name="q11" value="1"> A. 只在室内定点（尿垫/狗厕所）</label>
+                <label><input type="radio" name="q11" value="2"> B. 主要室内定点，偶尔户外</label>
+                <label><input type="radio" name="q11" value="3"> C. 室内+户外都可以，超乖</label>
+                <label><input type="radio" name="q11" value="4"> D. 只在户外上厕所，每天出门</label>
+            </div>
+        </div>
+
+        <div class="question-box" id="q12">
+            <p class="test-title">🏡 居家小习惯</p>
+            <p><span class="icon">🍡</span> 12. 狗狗黏着你贴贴可以吗？</p>
+            <div class="options">
+                <label><input type="radio" name="q12" value="1"> A. 独立一点就好</label>
+                <label><input type="radio" name="q12" value="2"> B. 适度黏人，超温馨</label>
+                <label><input type="radio" name="q12" value="3"> C. 主动贴贴，超爱</label>
+                <label><input type="radio" name="q12" value="4"> D. 寸步不离最好啦</label>
+            </div>
+        </div>
+
+        <div class="question-box" id="q13">
+            <p class="test-title">🧼 清洁小打理</p>
+            <p><span class="icon">🍡</span> 13. 能接受狗狗少量掉毛吗？</p>
+            <div class="options">
+                <label><input type="radio" name="q13" value="1"> A. 最好不掉毛～</label>
+                <label><input type="radio" name="q13" value="2"> B. 少量掉毛，完全ok</label>
+                <label><input type="radio" name="q13" value="3"> C. 正常掉毛，能接受</label>
+                <label><input type="radio" name="q13" value="4"> D. 掉毛也不嫌弃</label>
+            </div>
+        </div>
+
+        <div class="question-box" id="q14">
+            <p class="test-title">🧼 清洁小打理</p>
+            <p><span class="icon">🍡</span> 14. 狗狗有淡淡体味可以吗？</p>
+            <div class="options">
+                <label><input type="radio" name="q14" value="1"> A. 清清爽爽最好啦</label>
+                <label><input type="radio" name="q14" value="2"> B. 淡淡味道，超安心</label>
+                <label><input type="radio" name="q14" value="3"> C. 正常体味，能接受</label>
+                <label><input type="radio" name="q14" value="4"> D. 什么味道都喜欢</label>
+            </div>
+        </div>
+
+        <div class="question-box" id="q15">
+            <p class="test-title">🧼 清洁小打理</p>
+            <p><span class="icon">🍡</span> 15. 多久给狗狗洗一次澡？</p>
+            <div class="options">
+                <label><input type="radio" name="q15" value="1"> A. 1-2个月一次就好</label>
+                <label><input type="radio" name="q15" value="2"> B. 每月一次，超轻松</label>
+                <label><input type="radio" name="q15" value="3"> C. 两周一次，小精致</label>
+                <label><input type="radio" name="q15" value="4"> D. 每周都洗，超爱干净</label>
+            </div>
+        </div>
+
+        <!-- ✅ 替换擦脚题 → 萌点新题：狗狗舔脸贴贴（清洁维度+精准评分） -->
+        <div class="question-box" id="q16">
+            <p class="test-title">🧼 清洁小打理</p>
+            <p><span class="icon">🍡</span> 16. 能接受狗狗舔你手/脸贴贴吗？</p>
+            <div class="options">
+                <label><input type="radio" name="q16" value="1"> A. 不可以哦，要保持清爽</label>
+                <label><input type="radio" name="q16" value="2"> B. 可以舔手，不舔脸就好</label>
+                <label><input type="radio" name="q16" value="3"> C. 随便舔，贴贴超幸福</label>
+                <label><input type="radio" name="q16" value="4"> D. 疯狂舔都超爱，萌化啦</label>
+            </div>
+        </div>
+
+        <div class="question-box" id="q17">
+            <p class="test-title">💛 性格小偏好</p>
+            <p><span class="icon">🍡</span> 17. 希望狗狗对陌生人怎么样？</p>
+            <div class="options">
+                <label><input type="radio" name="q17" value="1"> A. 乖乖保持距离</label>
+                <label><input type="radio" name="q17" value="2"> B. 淡定友好，不害怕</label>
+                <label><input type="radio" name="q17" value="3"> C. 软萌友好，超亲人</label>
+                <label><input type="radio" name="q17" value="4"> D. 社牛小狗，超活泼</label>
+            </div>
+        </div>
+
+        <div class="question-box" id="q18">
+            <p class="test-title">💛 性格小偏好</p>
+            <p><span class="icon">🍡</span> 18. 狗狗独自在家可以吗？</p>
+            <div class="options">
+                <label><input type="radio" name="q18" value="1"> A. 乖乖独处超省心</label>
+                <label><input type="radio" name="q18" value="2"> B. 独处4-6小时没问题</label>
+                <label><input type="radio" name="q18" value="3"> C. 短时间独处就好</label>
+                <label><input type="radio" name="q18" value="4"> D. 最好一直陪着我</label>
+            </div>
+        </div>
+
+        <div class="question-box" id="q19">
+            <p class="test-title">💛 性格小偏好</p>
+            <p><span class="icon">🍡</span> 19. 能接受狗狗小脾气吗？</p>
+            <div class="options">
+                <label><input type="radio" name="q19" value="1"> A. 乖乖听话最棒啦</label>
+                <label><input type="radio" name="q19" value="2"> B. 偶尔小脾气，超可爱</label>
+                <label><input type="radio" name="q19" value="3"> C. 有小个性，超喜欢</label>
+                <label><input type="radio" name="q19" value="4"> D. 越有个性越爱</label>
+            </div>
+        </div>
+
+        <div class="question-box" id="q20">
+            <p class="test-title">💛 性格小偏好</p>
+            <p><span class="icon">🍡</span> 20. 会好好照顾狗狗一辈子吗？</p>
+            <div class="options">
+                <label><input type="radio" name="q20" value="1"> A. 当然，超负责</label>
+                <label><input type="radio" name="q20" value="2"> B. 一定会，用心照顾</label>
+                <label><input type="radio" name="q20" value="3"> C. 永远爱我的小狗狗</label>
+                <label><input type="radio" name="q20" value="4"> D. 一辈子贴贴不分离</label>
+            </div>
+        </div>
+
+        <!-- 导航按钮 -->
+        <div class="nav-btns">
+            <button class="nav-btn prev-btn" id="prevBtn" disabled>🐾 上一题</button>
+            <button class="nav-btn next-btn" id="nextBtn">下一题 🐾</button>
+        </div>
+        <button class="submit-btn" id="submitBtn">🐾 生成我的专属小狗 🐾</button>
+
+        <!-- 结果页 -->
+        <div class="result" id="result">
+            <h2><span class="icon">🐶</span> 你的专属治愈小狗报告 🐾</h2>
+            <div class="score-box" id="scoreBoard"></div>
+            <h3 style="text-align:center; color:#FF9F43; margin-bottom:15px;">🎯 命中注定的小毛球Top3</h3>
+            <div id="dogResult"></div>
+            <p class="tips">💛 每只小狗都是小天使，好好爱它就够啦～</p>
+        </div>
+    </div>
+
+    <script>
+        // 密码验证
+        function checkPassword() {
+            const inputPwd = document.getElementById('passwordInput').value;
+            const correctPwd = "ahdufi9748";
+            if(inputPwd === correctPwd) {
+                document.getElementById('loginBox').style.display = 'none';
+                document.getElementById('testContainer').style.display = 'block';
+            } else {
+                alert("🔐 密码错误，请重新输入哦！");
+                document.getElementById('passwordInput').value = '';
+            }
+        }
+
+        // 一页一问核心逻辑
+        let currentQuestion = 0;
+        const totalQuestion = 20;
+        const questionBoxes = document.querySelectorAll('.question-box');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const submitBtn = document.getElementById('submitBtn');
+        const questionNum = document.getElementById('questionNum');
+
+        // 显示当前题
+        function showQuestion() {
+            questionBoxes.forEach((box, index) => {
+                box.classList.toggle('active', index === currentQuestion);
+            });
+            questionNum.textContent = `第${currentQuestion+1}题 / 共${totalQuestion}题`;
+            prevBtn.disabled = currentQuestion === 0;
+            // 最后一题显示提交，隐藏下一题
+            if(currentQuestion === totalQuestion - 1) {
+                nextBtn.style.display = 'none';
+                submitBtn.style.display = 'block';
+            } else {
+                nextBtn.style.display = 'block';
+                submitBtn.style.display = 'none';
+            }
+        }
+
+        // 检查当前题是否作答
+        function checkCurrentAnswer() {
+            const currentBox = questionBoxes[currentQuestion];
+            const radio = currentBox.querySelector('input[type="radio"]:checked');
+            if(!radio) {
+                alert("🐾 要选完答案才能继续哦～");
+                return false;
+            }
+            return true;
+        }
+
+        // 下一题
+        nextBtn.addEventListener('click', () => {
+            if(!checkCurrentAnswer()) return;
+            currentQuestion++;
+            showQuestion();
+        });
+
+        // 上一题
+        prevBtn.addEventListener('click', () => {
+            currentQuestion--;
+            showQuestion();
+        });
+
+        // 犬种库（体型精准+合规）
+        const dogList = [
+            // 超小/小型
+            {name:"迷你贵宾(泰迪)", type:"超小型", fit:[1,1,1,1,2], info:"不掉毛、粘人，室内定点超强，城市全合规"},
+            {name:"比熊犬", type:"小型", fit:[1,1,1,1,2], info:"棉花糖小毛球、无攻击性，室内定点超乖"},
+            {name:"巴哥犬", type:"小型", fit:[1,1,1,2,1], info:"懒懒小憨憨、不爱叫，室内定点无压力"},
+            {name:"法国斗牛犬", type:"小型", fit:[1,1,1,2,1], info:"小法猪、温顺粘人，适合室内定点"},
+            {name:"吉娃娃", type:"超小型", fit:[1,1,1,1,1], info:"最小只毛球、超粘人，室内定点首选"},
+            {name:"博美犬", type:"小型", fit:[1,2,2,2,3], info:"小狐狸颜值、软萌可爱，室内定点乖巧"},
+            {name:"迷你雪纳瑞", type:"小型", fit:[1,2,2,1,2], info:"小老头狗狗、不掉毛，室内户外都适配"},
+            
+            // 中型犬（全合规）
+            {name:"彭布罗克柯基", type:"中型", fit:[3,3,3,3,2], info:"短腿肥臀、性格稳，室内户外如厕都可，全合规"},
+            {name:"柴犬", type:"中型", fit:[3,2,4,2,1], info:"猫系小狗、爱干净，只爱户外上厕所，全合规"},
+            {name:"中华田园犬", type:"中型", fit:[3,3,4,3,2], info:"本土神犬、体质超强，户外如厕，忠诚好养"},
+            {name:"比格犬", type:"中型", fit:[3,3,3,3,3], info:"活泼小猎犬、温顺，室内户外如厕都可"},
+            {name:"银狐犬", type:"中型", fit:[3,2,3,3,2], info:"小白狐颜值、干净，户外如厕更适配"},
+            {name:"惠比特犬", type:"中型", fit:[3,4,3,2,1], info:"温柔小绅士、运动量适中，如厕乖巧"},
+            {name:"贝灵顿梗", type:"中型", fit:[3,2,2,1,2], info:"不掉毛、小羊外形，室内定点超乖"},
+            {name:"喜乐蒂", type:"中型", fit:[3,2,3,2,1], info:"安静聪明、掉毛少，户外如厕更习惯"},
+            {name:"松狮犬", type:"中型", fit:[3,1,3,3,1], info:"憨憨小狮子、独立安静，如厕习惯超好"},
+            
+            // 大型犬（部分限养）
+            {name:"拉布拉多", type:"大型", fit:[4,3,3,2,3], info:"暖男大狗、无攻击性，室内户外都适配【部分城市限养】"},
+            {name:"金毛寻回犬", type:"大型", fit:[4,3,3,2,3], info:"温柔大暖男、对小孩友好，如厕超乖【部分城市限养】"},
+            {name:"边境牧羊犬", type:"大型", fit:[4,4,3,2,3], info:"智商第一、活力满，户外如厕更合适【部分城市限养】"},
+            {name:"萨摩耶", type:"大型", fit:[4,3,3,3,3], info:"微笑天使、治愈系，户外如厕更习惯【部分城市限养】"}
+        ];
+
+        // 提交生成结果
+        submitBtn.addEventListener('click', () => {
+            if(!checkCurrentAnswer()) return;
+            
+            // 获取所有答案
+            let scores = [];
+            for(let i=1; i<=totalQuestion; i++) {
+                const checked = document.querySelector(`input[name="q${i}"]:checked`);
+                scores.push(parseInt(checked.value));
+            }
+
+            // 维度计分
+            const dim1 = scores[0]+scores[1]+scores[2]+scores[3];
+            const dim2 = scores[4]+scores[5]+scores[6]+scores[7];
+            const dim3 = scores[8]+scores[9]+scores[10]+scores[11];
+            const dim4 = scores[12]+scores[13]+scores[14]+scores[15];
+            const dim5 = scores[16]+scores[17]+scores[18]+scores[19];
+
+            // 加权匹配：体型×3 + 如厕×2
+            const matchDogs = dogList.map(dog => {
+                let matchScore = 0;
+                const userSize = scores[1];
+                const dogSize = dog.fit[0];
+                if(userSize === dogSize) matchScore +=3;
+                if(Math.abs(dog.fit[2] - (scores[10]+1)) <=1) matchScore +=2;
+                if(Math.abs(dog.fit[1] - dim2) <=2) matchScore +=1;
+                if(Math.abs(dog.fit[3] - dim4) <=2) matchScore +=1;
+                if(Math.abs(dog.fit[4] - dim5) <=2) matchScore +=1;
+                return {...dog, match: matchScore};
+            }).sort((a,b) => b.match - a.match).slice(0,3);
+
+            // 渲染结果
+            document.getElementById('result').style.display = 'block';
+            document.getElementById('scoreBoard').innerHTML = `
+                <div class="score-item">居住体型：${dim1}分</div>
+                <div class="score-item">陪伴运动：${dim2}分</div>
+                <div class="score-item">居家习惯：${dim3}分</div>
+                <div class="score-item">清洁打理：${dim4}分</div>
+                <div class="score-item">性格偏好：${dim5}分</div>
+            `;
+
+            let dogHtml = '';
+            matchDogs.forEach(dog => {
+                dogHtml += `<div class="dog-item"><h4><span class="icon">🐶</span>${dog.name}</h4><p>适配度：${Math.round(dog.match/10*100)}%</p><p>${dog.info}</p></div>`;
+            });
+            document.getElementById('dogResult').innerHTML = dogHtml;
+            document.getElementById('result').scrollIntoView({ behavior: 'smooth' });
+        });
+
+        // 初始化
+        showQuestion();
+    </script>
+</body>
+</html>
